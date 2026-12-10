@@ -27,7 +27,8 @@ BUTTONS = {
 LANES = ["green", "red", "yellow", "blue", "orange"]
 DEFAULTS = {"green": "LT", "red": "LB", "yellow": "RB", "blue": "RT", "orange": "A"}
 SCHEMES = {"shoulders": "Gamepad.Controller.Shoulders", "default": "Gamepad.Controller.Default"}
-SUBDIR = os.path.join("StageTour_Data", "StreamingAssets", "aa", "StandaloneWindows64")
+PLATFORM_DATA_DIR = "StandaloneWindows64" if os.name == "nt" else "StandaloneLinux64"
+SUBDIR = os.path.join("StageTour_Data", "StreamingAssets", "aa", PLATFORM_DATA_DIR)
 
 
 def steam_libraries():
