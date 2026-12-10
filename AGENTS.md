@@ -14,7 +14,6 @@ Unofficial controller remapper for the game STAGE TOUR. It edits control scheme 
 | `gui.py` | Local HTTP server for the editor; imports `patch_controls` |
 | `ui.html` | The editor page (single file, no build step) |
 | `start.bat`, `apply.bat`, `restore.bat` | Windows launchers |
-| `VERSION` | Release version |
 
 ## Checks
 
@@ -35,4 +34,4 @@ There are no tests. To verify behaviour, patch and restore a copy of a bundle wi
 
 ## Releases
 
-Bumping `VERSION` on `master` publishes a release (`.github/workflows/release.yml`). Don't bump it unless asked. A new file that users need must be added to the `cp` line in that workflow.
+Pushing a `v*` tag publishes a release (`.github/workflows/release.yml`). Don't create or push tags unless asked. A new file that users need must be added to the `cp` line in that workflow.

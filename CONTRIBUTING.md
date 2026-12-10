@@ -43,4 +43,9 @@ Branch from `master`, keep the change focused, and use [Conventional Commits](ht
 
 ## Releases (maintainer)
 
-Change the number in `VERSION` and push to `master`. GitHub Actions builds the zip and publishes the release. Pushes that don't change `VERSION` publish nothing.
+Tag `master` and push the tag. GitHub Actions builds the zip and publishes the release.
+
+```bash
+git tag v1.0.2
+git push origin v1.0.2
+```

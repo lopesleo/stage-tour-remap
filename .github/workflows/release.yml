@@ -1,15 +1,12 @@
 name: release
 
-# Bump the number in VERSION and push to master: the release is published automatically.
+# Push a version tag (git tag v1.2.3 && git push origin v1.2.3) to publish a release.
 on:
   push:
-    branches: [master]
-  workflow_dispatch:
+    tags: ["v*"]
 
 permissions:
   contents: write
-
-concurrency: release
 
 jobs:
   release:
@@ -20,21 +17,14 @@ jobs:
       - name: Build zip
         run: |
           set -euo pipefail
-          tag="v$(tr -d '[:space:]' < VERSION)"
-          echo "TAG=$tag" >> "$GITHUB_ENV"
+          tag="$GITHUB_REF_NAME"
           python3 -m py_compile gui.py patch_controls.py
           mkdir -p build/stage-tour-remap
-          cp apply.bat restore.bat start.bat gui.py patch_controls.py ui.html layout.example.json README.md LICENSE VERSION build/stage-tour-remap/
+          cp apply.bat restore.bat start.bat gui.py patch_controls.py ui.html layout.example.json README.md LICENSE build/stage-tour-remap/
           sed -i 's/\r*$/\r/' build/stage-tour-remap/*.bat
           (cd build && zip -qr "../stage-tour-remap-$tag.zip" stage-tour-remap)
 
-      - name: Publish release if the version is new
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "$TAG is already released, nothing to do."
-            exit 0
-          fi
-          gh release create "$TAG" "stage-tour-remap-$TAG.zip" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" "stage-tour-remap-$GITHUB_REF_NAME.zip" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
