@@ -15,7 +15,7 @@ TOKEN = secrets.token_urlsafe(24)
 
 
 def bundle_paths(game):
-    d = os.path.join(game, pc.SUBDIR)
+    d = pc.bundle_dir(game)
     for f in sorted(glob.glob(os.path.join(d, "pcgroup*.bundle"))):
         if os.path.exists(f + ".orig"):
             return f, f + ".orig"
@@ -25,7 +25,7 @@ def bundle_paths(game):
 def state():
     game = STATE["game"]
     info = {"game": game, "found": False, "token_ok": True}
-    if not game or not os.path.isfile(os.path.join(game, "StageTour.exe")):
+    if not game or not pc.is_game(game):
         return info
     bundle, backup = bundle_paths(game)
     if not bundle:
@@ -116,8 +116,8 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
             if self.path == "/api/game":
                 p = os.path.abspath(os.path.expanduser(str(body.get("path", "")).strip().strip('"')))
-                if not os.path.isfile(os.path.join(p, "StageTour.exe")):
-                    raise ValueError("StageTour.exe not found in that folder.")
+                if not pc.is_game(p):
+                    raise ValueError("StageTour_Data not found in that folder.")
                 STATE["game"] = p
                 return self._send(200, json.dumps(state()))
             if self.path == "/api/apply":

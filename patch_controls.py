@@ -27,8 +27,8 @@ BUTTONS = {
 LANES = ["green", "red", "yellow", "blue", "orange"]
 DEFAULTS = {"green": "LT", "red": "LB", "yellow": "RB", "blue": "RT", "orange": "A"}
 SCHEMES = {"shoulders": "Gamepad.Controller.Shoulders", "default": "Gamepad.Controller.Default"}
-PLATFORM_DATA_DIR = "StandaloneWindows64" if os.name == "nt" else "StandaloneLinux64"
-SUBDIR = os.path.join("StageTour_Data", "StreamingAssets", "aa", PLATFORM_DATA_DIR)
+# Windows build (also what Proton installs) and native Linux build.
+PLATFORM_DIRS = ("StandaloneWindows64", "StandaloneLinux64")
 
 
 def steam_libraries():
@@ -61,19 +61,34 @@ def steam_libraries():
     return list(dict.fromkeys(libs))
 
 
+def is_game(path):
+    # Not StageTour.exe: the native Linux build has no .exe.
+    return os.path.isdir(os.path.join(path, "StageTour_Data"))
+
+
+def bundle_dir(game):
+    """Pick by what is installed, not by OS: Proton runs the Windows build on Linux."""
+    aa = os.path.join(game, "StageTour_Data", "StreamingAssets", "aa")
+    for name in PLATFORM_DIRS:
+        d = os.path.join(aa, name)
+        if glob.glob(os.path.join(d, "pcgroup*.bundle")):
+            return d
+    return os.path.join(aa, PLATFORM_DIRS[0])
+
+
 def find_game(arg):
     if arg:
         return arg
     for lib in steam_libraries():
         p = os.path.join(lib, "steamapps", "common", "STAGE TOUR")
-        if os.path.isfile(os.path.join(p, "StageTour.exe")):
+        if is_game(p):
             return p
     sys.exit("Could not find STAGE TOUR. Pass --game-dir \"<path to the STAGE TOUR folder>\".")
 
 
 def find_bundle(game):
     import UnityPy
-    for f in sorted(glob.glob(os.path.join(game, SUBDIR, "pcgroup*.bundle"))):
+    for f in sorted(glob.glob(os.path.join(bundle_dir(game), "pcgroup*.bundle"))):
         env = UnityPy.load(f)
         for o in env.objects:
             if o.type.name == "TextAsset" and o.read().m_Name.startswith("Gamepad."):
@@ -195,7 +210,7 @@ def main():
     game = find_game(a.game_dir)
     print("Game:", game)
     if a.restore:
-        origs = glob.glob(os.path.join(game, SUBDIR, "pcgroup*.bundle.orig"))
+        origs = glob.glob(os.path.join(bundle_dir(game), "pcgroup*.bundle.orig"))
         if not origs:
             sys.exit("No backup found - nothing to restore (or use Steam > Verify integrity of game files).")
         for o in origs:

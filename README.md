@@ -69,7 +69,7 @@ Python 3.9+ and the `UnityPy` package (`start.bat` installs it for you). No othe
 
 ## Troubleshooting
 
-- **"Game not found"**: paste the folder that contains `StageTour.exe` (Steam: right-click the game, Manage, Browse local files).
+- **"Game not found"**: paste the folder that contains `StageTour_Data` (Steam: right-click the game, Manage, Browse local files).
 - **Nothing changed in game**: make sure the game was closed while applying, and that you selected **Controller: classic** in the game's settings.
 - **The game won't start or shows errors after patching**: press *Restore original game file* (or `restore.bat`), or use Steam's *Verify integrity*, then open an issue with your setup.
 - **After a game update the layout is gone**: the update replaced the file. Apply again.
